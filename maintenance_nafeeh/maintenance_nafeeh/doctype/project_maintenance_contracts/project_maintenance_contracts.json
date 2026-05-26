@@ -1,0 +1,263 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2026-05-25 10:27:37.810884",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "customer_section_section",
+  "customer_name",
+  "customer_contact_number",
+  "site_address",
+  "column_break_gbzv",
+  "customer_email",
+  "billing_address",
+  "contract_details_section",
+  "contract_title",
+  "contract_id",
+  "project_linked",
+  "contract_type",
+  "contract_start_date",
+  "contract_end_date",
+  "durationin_days",
+  "supervisor",
+  "status",
+  "reference_files",
+  "created_by",
+  "created_on",
+  "service_item_tab",
+  "service_items",
+  "billing_table_tab",
+  "billing_schedule",
+  "summary_section_section",
+  "total_estimated_hours",
+  "total_contract_value",
+  "total_invoiced_amount",
+  "pending_balance",
+  "amended_from"
+ ],
+ "fields": [
+  {
+   "allow_in_quick_entry": 1,
+   "fieldname": "customer_name",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Customer Name",
+   "options": "Customer",
+   "reqd": 1
+  },
+  {
+   "fetch_from": "customer_name.email_id",
+   "fetch_if_empty": 1,
+   "fieldname": "customer_email",
+   "fieldtype": "Data",
+   "label": "Customer Email"
+  },
+  {
+   "fetch_from": "customer_name.mobile_no",
+   "fetch_if_empty": 1,
+   "fieldname": "customer_contact_number",
+   "fieldtype": "Data",
+   "label": "Customer Contact Number",
+   "length": 10
+  },
+  {
+   "fetch_from": "customer_name.primary_address",
+   "fetch_if_empty": 1,
+   "fieldname": "billing_address",
+   "fieldtype": "Small Text",
+   "label": "Billing Address"
+  },
+  {
+   "fieldname": "site_address",
+   "fieldtype": "Small Text",
+   "label": "Site Address (Optional)"
+  },
+  {
+   "fieldname": "contract_details_section",
+   "fieldtype": "Section Break",
+   "label": "Contract Details"
+  },
+  {
+   "allow_in_quick_entry": 1,
+   "fieldname": "contract_title",
+   "fieldtype": "Data",
+   "label": "Contract Title",
+   "reqd": 1
+  },
+  {
+   "fieldname": "contract_id",
+   "fieldtype": "Data",
+   "label": "Contract ID",
+   "read_only": 1
+  },
+  {
+   "fieldname": "project_linked",
+   "fieldtype": "Link",
+   "label": "Project Linked (optional)",
+   "options": "Project"
+  },
+  {
+   "allow_in_quick_entry": 1,
+   "fieldname": "contract_type",
+   "fieldtype": "Select",
+   "label": "Contract Type",
+   "options": "\nAnnual\nBi-Annual\nQuarterly\nMonthly",
+   "reqd": 1
+  },
+  {
+   "fieldname": "contract_start_date",
+   "fieldtype": "Date",
+   "label": "Contract Start Date"
+  },
+  {
+   "fieldname": "contract_end_date",
+   "fieldtype": "Date",
+   "label": "Contract End Date"
+  },
+  {
+   "fieldname": "durationin_days",
+   "fieldtype": "Int",
+   "label": "Duration(in days)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "supervisor",
+   "fieldtype": "Link",
+   "label": "Supervisor",
+   "options": "User"
+  },
+  {
+   "allow_on_submit": 1,
+   "default": "Draft",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "\nDraft\nActive\nTerminated\nCompleted",
+   "read_only": 1
+  },
+  {
+   "default": "__user",
+   "fieldname": "created_by",
+   "fieldtype": "Link",
+   "label": "Created By",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "default": "Today",
+   "fieldname": "created_on",
+   "fieldtype": "Date",
+   "label": "Created On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "customer_section_section",
+   "fieldtype": "Section Break",
+   "label": "Customer Section"
+  },
+  {
+   "fieldname": "column_break_gbzv",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "service_item_tab",
+   "fieldtype": "Tab Break",
+   "label": "Service Item Table"
+  },
+  {
+   "fieldname": "billing_table_tab",
+   "fieldtype": "Tab Break",
+   "label": "Billing Table"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "billing_schedule",
+   "fieldtype": "Table",
+   "label": "Billing Schedule",
+   "options": "Billing Schedule"
+  },
+  {
+   "fieldname": "summary_section_section",
+   "fieldtype": "Section Break",
+   "label": "Summary Section"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "total_estimated_hours",
+   "fieldtype": "Float",
+   "label": "Total Estimated Hours"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "total_contract_value",
+   "fieldtype": "Currency",
+   "label": "Total Contract Value"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "total_invoiced_amount",
+   "fieldtype": "Currency",
+   "label": "Total Invoiced Amount"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "pending_balance",
+   "fieldtype": "Currency",
+   "label": "Pending Balance"
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "Project Maintenance Contracts",
+   "print_hide": 1,
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "service_items",
+   "fieldtype": "Table",
+   "label": "Maintenance Task",
+   "options": "Maintenance Task"
+  },
+  {
+   "fieldname": "reference_files",
+   "fieldtype": "Table",
+   "label": "Reference Files",
+   "options": "Reference Files"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "is_submittable": 1,
+ "links": [],
+ "modified": "2026-05-26 03:00:27.697527",
+ "modified_by": "Administrator",
+ "module": "Maintenance Nafeeh",
+ "name": "Project Maintenance Contracts",
+ "naming_rule": "By script",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "quick_entry": 1,
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

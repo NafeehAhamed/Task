@@ -1,0 +1,56 @@
+{
+ "add_total_row": 0,
+ "add_translate_data": 0,
+ "columns": [],
+ "creation": "2026-05-25 19:45:22.691576",
+ "disabled": 0,
+ "docstatus": 0,
+ "doctype": "Report",
+ "filters": [
+  {
+   "fieldname": "contract_type",
+   "fieldtype": "Select",
+   "label": "Contract Type",
+   "mandatory": 1,
+   "options": "\nAnnual\nBi-Annual\nQuarterly\nMonthly",
+   "wildcard_filter": 0
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "mandatory": 1,
+   "options": "\nDraft\nActive\nCompleted\nTerminated",
+   "wildcard_filter": 0
+  },
+  {
+   "fieldname": "from_date",
+   "fieldtype": "Date",
+   "label": "From Date",
+   "mandatory": 1,
+   "wildcard_filter": 0
+  },
+  {
+   "fieldname": "to_date",
+   "fieldtype": "Date",
+   "label": "To date",
+   "mandatory": 1,
+   "wildcard_filter": 0
+  }
+ ],
+ "idx": 0,
+ "is_standard": "Yes",
+ "letter_head": null,
+ "modified": "2026-05-25 19:47:24.962170",
+ "modified_by": "Administrator",
+ "module": "Maintenance Nafeeh",
+ "name": "Active Maintenance Contracts",
+ "owner": "Administrator",
+ "prepared_report": 0,
+ "query": "SELECT\n    contract_title AS \"Contract Title:Data:180\",\n    customer_name AS \"Customer Name:Link/Customer:180\",\n    contract_type AS \"Contract Type:Data:120\",\n    supervisor AS \"Supervisor:Link/User:160\",\n    contract_start_date AS \"Start Date:Date:120\",\n    contract_end_date AS \"End Date:Date:120\",\n    total_contract_value AS \"Total Contract Value:Currency:160\",\n    total_invoiced_amount AS \"Invoiced Amount:Currency:160\",\n    status AS \"Status:Data:120\"\nFROM\n    `tabProject Maintenance Contracts`\nWHERE\n    docstatus = 1\n    AND (%(contract_type)s IS NULL OR contract_type = %(contract_type)s)\n    AND (%(from_date)s IS NULL OR contract_start_date >= %(from_date)s)\n    AND (%(to_date)s IS NULL OR contract_start_date <= %(to_date)s)\n    AND (%(status)s IS NULL OR FIND_IN_SET(status, %(status)s))\nORDER BY\n    contract_start_date DESC",
+ "ref_doctype": "Project Maintenance Contracts",
+ "report_name": "Active Maintenance Contracts",
+ "report_type": "Query Report",
+ "roles": [],
+ "timeout": 0
+}
