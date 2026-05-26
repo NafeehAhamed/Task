@@ -37,30 +37,89 @@ frappe.ui.form.on("Project Maintenance Contracts", {
 
 
     workflow_state(frm) {
-        if (frm.doc.docstatus === 0 && frm.doc.workflow_state === "Under Review") {
-
-            frm.set_value("status", "Active");
-        }
+        update_contract_status(frm);
     },
     before_workflow_action: async function(frm){
         if(frm.doc.contract_start_date && frm.doc.contract_end_date && frm.doc.contract_start_date >= frm.doc.contract_end_date){
             frappe.validated = false;
+            frappe.msgprint("Enter Valid Start and End date");
+            frappe.validated = false;
+            return false;
+        }
+        let current_action = frm.selected_workflow_action;
+        if (current_action === "submit") {
+           
             frappe.dom.unfreeze();
-            frappe.throw("Enter Valid Start and End date");
-        }
-        if(frm.selected_workflow_action !== "submit"){
-                return;
-        }
-        let choice = await show_submit_confirmation(frm);
-        if (choice === "Back"){
-        frappe.validated = false;
-        frappe.dom.unfreeze();
-        frappe.throw("Document Remains in Draft");
-        return false;
-        }
-},
-    refresh(frm) {
+            await new Promise((resolve, reject) => {
+                let dialog = new frappe.ui.Dialog({
+                    title: 'Confirm Submission',
+                    fields: [
+                        {
+                            fieldtype: 'Data',
+                            label:'Contract Title',
+                            fieldname: 'contract_title',
+                            default: frm.doc.contract_title,
+                            read_only: 1
+                        },
+                        {
+                            fieldtype: 'Data',
+                            label: 'Contract Type',
+                            fieldname: 'contract_type',
+                            default: frm.doc.contract_type,
+                            read_only: 1
+                        },
+                        {
+                            fieldtype: 'Float',
+                            label: 'Total Estimated Hours',
+                            fieldname: 'total_estimated_hours',
+                            default: frm.doc.total_estimated_hours || 0,
+                            read_only: 1
+                        },
+                        {
+                            fieldtype: 'Currency',
+                            label: 'Total Contract Value',
+                            fieldname: 'total_contract_value',
+                            default: frm.doc.total_contract_value || 0,
+                            read_only: 1
+                        }
+                    ],
+                    primary_action_label: 'Confirm',
+                    primary_action: function() {
+                        dialog.hide();
+                        resolve();
+                    },
+                    secondary_action_label: 'Back',
+                    secondary_action: function() {
+                        dialog.hide();
+                        frappe.call({
+                            method: "frappe.client.set_value",
+                            args: {
+                                doctype: frm.doc.doctype,
+                                name: frm.doc.name,
+                                fieldname: "workflow_state",
+                                value: "Draft"
+                            },
+                            callback: function() {
+                                frm.reload_doc();
+                                frappe.show_alert({
+                                    message: __('Returned to Draft'),
+                                    indicator: 'orange'
+                                });
+                            }
+                        });
+                        reject();
+                    }
+                });
+                dialog.show();
+            }).catch((e) => {
+                throw e;
+            });
 
+            frappe.validated = false;
+        }
+    },
+    refresh(frm) {
+        update_contract_status(frm);
         let pending = frm.doc.pending_balance || 0;
         if(frm.doc.docstatus === 1 && frm.doc.workflow_state === "Approved" && pending > 0){
             frm.set_df_property("billing_schedule", "read_only", 0);
@@ -74,7 +133,7 @@ frappe.ui.form.on("Project Maintenance Contracts", {
             frm.set_df_property("total_invoiced_amount", "read_only", 1);
             frm.set_df_property("pending_balance", "read_only", 1);
         }
-        if(!frm.is_new() && frm.doc.name){
+        if(!frm.is_new() && frm.doc.name && !frm.doc.contract_id){
             frm.set_value("contract_id", frm.doc.name);
         }
         if(frm.doc.billing_address){
@@ -252,42 +311,6 @@ frappe.ui.form.on("Billing Schedule", {
     }
 
 });
-function show_submit_confirmation(frm) {
-
-    return new Promise((resolve) => {
-
-        let dialog = new frappe.ui.Dialog({
-            title: "Confirm Approval",
-            fields: [
-                {
-                    fieldtype: "HTML",
-                    fieldname: "contract_details",
-                    options: `
-                        <b>Contract Title:</b> ${frm.doc.contract_title || ""}<br><br>
-                        <b>Contract Type:</b> ${frm.doc.contract_type || ""}<br><br>
-                        <b>Total Estimated Hours:</b> ${frm.doc.total_estimated_hours || 0}<br><br>
-                        <b>Total Contract Value:</b> ${format_currency(frm.doc.total_contract_value || 0)}
-                    `
-                }
-            ],
-            primary_action_label: "Confirm",
-            primary_action() {
-                dialog.hide();
-                resolve("Confirm");
-            }
-        });
-
-        dialog.set_secondary_action_label("Back");
-        dialog.set_secondary_action(() => {
-            dialog.hide();
-            resolve("Back");
-        });
-
-        dialog.show();
-        frappe.dom.unfreeze();
-    });
-}
-
 function calculate_service_totals(frm, cdt, cdn) {
 
     let row = locals[cdt][cdn];
@@ -366,8 +389,9 @@ function validate_email(frm) {
 
 function validate_contact_number(frm) {
     let contact = frm.doc.customer_contact_number;
-
-    if (!contact) return;
+    if(!contact){
+            frappe.throw("Enter Customer Number");
+        }
 
     if (!/^[0-9]+$/.test(contact)) {
         frappe.throw("Enter Valid Contact Number");
@@ -427,5 +451,19 @@ function validate_before_submit(frm) {
         (frm.doc.total_contract_value || 0)
     ) {
         frappe.throw("Invoiced Amount cannot exceed Total Contract Value." );
+    }
+}
+function update_contract_status(frm){
+    if(frm.doc.status === "Completed" || frm.doc.status ==="Terminated"){
+        return;
+    }
+    if(frm.doc.workflow_state === "Draft"){
+        frm.set_value("status", "Draft");
+    }
+    if(
+        frm.doc.workflow_state ==="submitted" || frm.doc.workflow_state ==="Under Review" || frm.doc.workflow_state === "Approved" || frm.doc.workflow_state ==="Rejected"
+    ){
+        frm.set_value("status", "Active");
+        frm.save();
     }
 }

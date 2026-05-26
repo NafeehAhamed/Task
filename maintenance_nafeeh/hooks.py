@@ -252,5 +252,11 @@ fixtures = [
         "filters": [
             ["document_type", "=", "Project Maintenance Contracts"]
         ]
+    },
+    {
+        "dt":"Role",
+        "filters":[
+            ["name", "in",["Contract Reviewer", "Contract Approver"]]
+        ]
     }
 ]
