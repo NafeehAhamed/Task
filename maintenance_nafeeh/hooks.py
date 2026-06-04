@@ -43,7 +43,7 @@ app_license = "mit"
 # page_js = {"page" : "public/js/file.js"}
 
 # include js in doctype views
-# doctype_js = {"doctype" : "public/js/doctype.js"}
+doctype_js = {"Sales Order" : "public/js/sales_order.js"}
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
 # doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
@@ -54,7 +54,7 @@ app_license = "mit"
 # app_include_icons = "maintenance_nafeeh/public/icons.svg"
 
 # Home Pages
-# ----------
+# ----------doc
 
 # application home page (will override Website Settings)
 # home_page = "login"
@@ -144,6 +144,11 @@ app_license = "mit"
 # 		"on_trash": "method"
 # 	}
 # }
+doc_events = {
+    "Sales Order": {
+        "validate": "maintenance_nafeeh.events.sales_order.validate",
+    }
+}
 
 # Scheduled Tasks
 # ---------------
@@ -258,5 +263,12 @@ fixtures = [
         "filters":[
             ["name", "in",["Contract Reviewer", "Contract Approver"]]
         ]
+    },
+        {
+        "dt":"Custom Field",
+        "filters":[
+            ["name", "in",["Sales Order-custom_customer_gst_id"]]
+        ]
     }
-]
+],
+app_include_css = "/assets/maintenance_nafeeh/css/custom.css"
