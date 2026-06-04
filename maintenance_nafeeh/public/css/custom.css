@@ -1,0 +1,20 @@
+.layout-main-section {
+    background-color: #ece5f5 !important;
+}
+.standard-sidebar{
+    background-color: #d0b2f3 !important;
+}
+.btn.btn-default{
+    background-color:rgb(225, 222, 222) !important;
+    color:rgb(46, 46, 46) !important;
+}
+.btn.btn-secondary{
+    background-color:rgb(225,222,222) !important;
+    color:rgb(46, 46, 46) !important;
+}
+.widget{
+    background-color:rgba(223, 189, 232, 0.816)!important;
+}
+.widget.onboarding-widget-box{
+    background-color: rgba(223, 189, 232, 0.816) !important;
+}
